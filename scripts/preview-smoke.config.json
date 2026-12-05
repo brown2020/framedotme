@@ -1,0 +1,14 @@
+{
+  "prime": [
+    "/api/session"
+  ],
+  "session": {
+    "path": "/api/session",
+    "body": {
+      "idToken": "{{ID_TOKEN}}"
+    },
+    "headers": {
+      "x-csrf-token": "{{COOKIE:csrf-token}}"
+    }
+  }
+}
