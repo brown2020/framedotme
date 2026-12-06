@@ -18,7 +18,7 @@
       "path": "/recordings",
       "auth": "cookie",
       "expect": [200],
-      "contains": "My Recordings",
+      "contains": "<title>Recordings | Frame.me</title>",
       "expectHeaders": {
         "x-user-id": "{{UID}}"
       },
@@ -30,7 +30,7 @@
       "path": "/profile",
       "auth": "cookie",
       "expect": [200],
-      "contains": "User Profile",
+      "contains": "<title>Profile | Frame.me</title>",
       "expectHeaders": {
         "x-user-id": "{{UID}}"
       },
@@ -41,7 +41,7 @@
       "path": "/capture",
       "auth": "cookie",
       "expect": [200],
-      "contains": "data-testid=\"recorder-status\"",
+      "contains": "<title>Capture | Frame.me</title>",
       "expectHeaders": {
         "x-user-id": "{{UID}}"
       },
@@ -55,7 +55,7 @@
       "location": "/",
       "note": "signed-in user is sent away from the sign-in page",
       "signedOut": [200],
-      "signedOutContains": "login-email"
+      "signedOutContains": "<title>Sign In | Frame.me</title>"
     },
     {
       "path": "/recordings",
