@@ -1,7 +1,9 @@
 name: Preview smoke
 
-# Pre-main gate: signs in with the shared E2E test login and calls real
-# signed-in server routes on this commit's Vercel preview. Never skips.
+# Pre-main gate: signs in with the shared E2E test login on this commit's
+# Vercel preview, checks the protected pages over HTTP with the session
+# cookie, then signs in through the real login form in a browser and checks
+# signed-in-only content. Never skips.
 
 on:
   push:
@@ -27,6 +29,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: npm
+      # Install before any secrets are in the environment.
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - name: Wait for the Vercel preview of this commit
         id: preview
         env:
@@ -68,16 +74,28 @@ jobs:
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: node scripts/preview-smoke.mjs
+      - name: Signed-in browser check against the preview
+        id: ui
+        if: ${{ !cancelled() && steps.preview.outputs.url != '' }}
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+        run: node scripts/preview-smoke-ui.mjs
       - name: Record the gate result on this commit
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RESULT: ${{ steps.smoke.outputs.result || 'failure' }}
           COUNT: ${{ steps.smoke.outputs.signed_in || '0' }}
+          UI_RESULT: ${{ steps.ui.outputs.result || 'failure' }}
+          UI_COUNT: ${{ steps.ui.outputs.signed_in || '0' }}
         run: |
           state=failure
-          if [ "$RESULT" = "success" ] && [ "${COUNT:-0}" -gt 0 ]; then state=success; fi
-          jq -n --arg s "$state" --arg d "$COUNT signed-in checks passed" \
+          if [ "$RESULT" = "success" ] && [ "${COUNT:-0}" -gt 0 ] && [ "$UI_RESULT" = "success" ] && [ "${UI_COUNT:-0}" -gt 0 ]; then state=success; fi
+          total=$(( ${COUNT:-0} + ${UI_COUNT:-0} ))
+          jq -n --arg s "$state" --arg d "$total signed-in checks passed ($COUNT HTTP, $UI_COUNT browser)" \
             --arg u "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             '{state:$s, context:"preview-smoke/signed-in", description:$d, target_url:$u}' |
           curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
