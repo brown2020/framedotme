@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 
 export const metadata = {
-  title: "Terms of Service | Frame.me",
+  title: "Terms of Service",
   description: "Terms of service for Frame.me screen capture and recording tool.",
 };
 

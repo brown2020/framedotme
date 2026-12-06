@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "Recordings | Frame.me",
+  title: "Recordings",
   description: "View and manage your screen recordings.",
 };
 

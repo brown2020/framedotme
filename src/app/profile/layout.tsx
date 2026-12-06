@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 
 export const metadata = {
-  title: "Profile | Frame.me",
+  title: "Profile",
   description: "Manage your Frame.me account and settings.",
 };
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 
 export const metadata = {
-  title: "Privacy Policy | Frame.me",
+  title: "Privacy Policy",
   description: "Privacy policy for Frame.me screen capture and recording tool.",
 };
 
