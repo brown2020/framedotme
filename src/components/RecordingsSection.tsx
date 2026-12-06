@@ -29,6 +29,8 @@ export function RecordingsSection(): ReactElement {
   const {
     videos,
     loading,
+    loadFailed,
+    retryFetch,
     featuredVideo,
     handleDeleteVideo,
     handleDownloadVideo,
@@ -41,11 +43,24 @@ export function RecordingsSection(): ReactElement {
       <div className="px-4 pt-6">
         <h1 className="text-3xl font-bold text-gray-900">My Recordings</h1>
       </div>
-      {loading ? (
+      {loadFailed ? (
+        <div className="flex flex-col h-full justify-center items-center gap-4">
+          <p role="alert" className="text-xl text-red-700">
+            Could not load your recordings.
+          </p>
+          <button
+            type="button"
+            onClick={() => void retryFetch()}
+            className="rounded-xl bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700"
+          >
+            Try again
+          </button>
+        </div>
+      ) : loading || !videos ? (
         <div className="flex flex-col h-full justify-center items-center">
           <ClipLoader color="#3b82f6" size={60} />
         </div>
-      ) : !videos || videos.length === 0 ? (
+      ) : videos.length === 0 ? (
         <div className="flex flex-col h-full justify-center items-center text-3xl">
           <div>No recordings found.</div>
         </div>

@@ -14,6 +14,7 @@ import { logger } from "@/utils/logger";
 type RecordingsState = {
   videos: VideoMetadata[] | null;
   loading: boolean;
+  loadFailed: boolean;
   featuredVideo: VideoMetadata | null;
 };
 
@@ -29,11 +30,12 @@ function recordingsReducer(
 ): RecordingsState {
   switch (action.type) {
     case "FETCH_START":
-      return { ...state, loading: true };
+      return { ...state, loading: true, loadFailed: false };
     case "FETCH_SUCCESS":
       return {
         ...state,
         loading: false,
+        loadFailed: false,
         videos: action.payload,
         featuredVideo:
           state.featuredVideo === null &&
@@ -43,7 +45,7 @@ function recordingsReducer(
             : state.featuredVideo,
       };
     case "FETCH_ERROR":
-      return { ...state, loading: false };
+      return { ...state, loading: false, loadFailed: true };
     case "SET_FEATURED":
       return { ...state, featuredVideo: action.payload };
     default:
@@ -57,15 +59,16 @@ function recordingsReducer(
  *
  * @param uid - The authenticated user's unique identifier
  * @param authReady - Whether Firebase authentication is fully initialized
- * @returns Recordings data, operations, and loading state
+ * @returns Recordings data, operations, and loading/failure state
  */
 export function useRecordings(uid: string, authReady = true) {
   const [state, dispatch] = useReducer(recordingsReducer, {
     videos: null,
     loading: false,
+    loadFailed: false,
     featuredVideo: null,
   });
-  const { videos, loading, featuredVideo } = state;
+  const { videos, loading, loadFailed, featuredVideo } = state;
 
   const fetchVideos = useCallback(async () => {
     // Only fetch if we have uid AND auth is ready (Firebase SDK initialized)
@@ -132,6 +135,8 @@ export function useRecordings(uid: string, authReady = true) {
   return {
     videos,
     loading,
+    loadFailed,
+    retryFetch: fetchVideos,
     featuredVideo,
     handleDeleteVideo,
     handleDownloadVideo,
