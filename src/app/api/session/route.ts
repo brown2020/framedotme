@@ -46,8 +46,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing idToken" }, { status: 400 });
     }
 
-    // checkRevoked rejects tokens Firebase has already revoked.
-    const decoded = await adminAuth.verifyIdToken(idToken, true);
+    let decoded: Awaited<ReturnType<typeof adminAuth.verifyIdToken>>;
+    try {
+      // checkRevoked rejects tokens Firebase has already revoked.
+      decoded = await adminAuth.verifyIdToken(idToken, true);
+    } catch (verifyError) {
+      logger.warn("Rejected Firebase ID token", verifyError);
+      return NextResponse.json(
+        { error: "Invalid or expired ID token" },
+        { status: 401 },
+      );
+    }
     const sessionToken = await issueAppSession({
       uid: decoded.uid,
       email: decoded.email ?? "",

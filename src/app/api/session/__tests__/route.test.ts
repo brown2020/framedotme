@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/firebase/firebaseAdmin", () => ({
+  adminAuth: {
+    verifyIdToken: vi.fn().mockRejectedValue(new Error("auth/argument-error")),
+  },
+  adminDb: {},
+}));
 
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from "@/lib/security/csrf";
 import { DELETE, GET, POST } from "@/app/api/session/route";
@@ -44,6 +50,19 @@ describe("session route", () => {
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({ error: "Missing idToken" });
+  });
+
+  it("rejects a forged Firebase id token with 401, not a server error", async () => {
+    const response = await POST(
+      sessionRequest("POST", {
+        csrf: "csrf-token-value-1234567890",
+        body: JSON.stringify({ idToken: "forged.id.token" }),
+      }),
+    );
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({ error: "Invalid or expired ID token" });
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 
   it("rejects sign-out without a CSRF token", async () => {
