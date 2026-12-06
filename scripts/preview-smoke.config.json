@@ -9,6 +9,85 @@
     },
     "headers": {
       "x-csrf-token": "{{COOKIE:csrf-token}}"
+    },
+    "cookie": "frame_session",
+    "signedOut": [401]
+  },
+  "checks": [
+    {
+      "path": "/recordings",
+      "auth": "cookie",
+      "expect": [200],
+      "contains": "My Recordings",
+      "expectHeaders": {
+        "x-user-id": "{{UID}}"
+      },
+      "note": "proxy resolves the session to the QA user",
+      "signedOut": [307],
+      "signedOutLocation": "/login"
+    },
+    {
+      "path": "/profile",
+      "auth": "cookie",
+      "expect": [200],
+      "contains": "User Profile",
+      "expectHeaders": {
+        "x-user-id": "{{UID}}"
+      },
+      "signedOut": [307],
+      "signedOutLocation": "/login"
+    },
+    {
+      "path": "/capture",
+      "auth": "cookie",
+      "expect": [200],
+      "contains": "data-testid=\"recorder-status\"",
+      "expectHeaders": {
+        "x-user-id": "{{UID}}"
+      },
+      "signedOut": [307],
+      "signedOutLocation": "/login"
+    },
+    {
+      "path": "/login",
+      "auth": "cookie",
+      "expect": [307],
+      "location": "/",
+      "note": "signed-in user is sent away from the sign-in page",
+      "signedOut": [200],
+      "signedOutContains": "login-email"
+    },
+    {
+      "path": "/recordings",
+      "auth": "none",
+      "cookies": {
+        "frame_session": "{{FORGED_SESSION}}"
+      },
+      "expect": [307],
+      "location": "/login",
+      "note": "forged session cookie for the QA uid",
+      "signedOut": false
+    },
+    {
+      "path": "/api/session",
+      "method": "DELETE",
+      "auth": "cookie",
+      "kind": "setup",
+      "headers": {
+        "x-csrf-token": "{{COOKIE:csrf-token}}"
+      },
+      "expect": [200],
+      "note": "sign out",
+      "signedOut": false
+    },
+    {
+      "path": "/recordings",
+      "auth": "cookie",
+      "kind": "signed-out",
+      "expect": [307],
+      "location": "/login",
+      "note": "session cookie rejected after sign-out",
+      "signedOut": false
     }
-  }
+  ]
 }
